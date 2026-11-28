@@ -84,9 +84,76 @@ const get_user_bookings = async (user: JwtPayload) => {
 };
 
 
+const cancel_booking = async (id: string, user: JwtPayload) => {
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+            throw { statusCode: 400, message: "Invalid booking id" };
+        }
+
+        const booking = await client.query(`
+            SELECT b.*, e.date
+            FROM bookings AS b
+            JOIN events AS e ON b.event_id = e.id
+            WHERE b.id = $1
+            FOR UPDATE OF b, e
+        `, [id]);
+
+        if (booking.rowCount === 0) {
+            throw { statusCode: 404, message: "Booking not found" };
+        }
+
+        const booking_data = booking.rows[0];
+
+        if (booking_data.attendee_id !== user.id) {
+            throw { statusCode: 403, message: "You are not allowed to cancel this booking" };
+        }
+
+        if (booking_data.status === "cancelled") {
+            throw { statusCode: 409, message: "Booking is already cancelled" };
+        }
+
+        if (new Date(booking_data.date) <= new Date()) {
+            throw { statusCode: 400, message: "Cannot cancel booking after the event has started" };
+        }
+
+        await client.query(`
+            UPDATE bookings
+            SET status = 'cancelled',
+            updated_at = NOW()
+            WHERE id = $1
+        `, [id]);
+
+        await client.query(`
+            UPDATE events
+            SET available_seats = available_seats + $1
+            WHERE id = $2
+        `, [booking_data.tickets_booked, booking_data.event_id]);
+
+        const result = await client.query(
+            `SELECT * FROM bookings
+            WHERE id = $1
+            `,[id]
+        );
+
+        await client.query("COMMIT");
+
+        return result.rows[0];
+
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+};
 
 
 export const booking_service = {
     create_booking,
-    get_user_bookings
+    get_user_bookings,
+    cancel_booking
 }
