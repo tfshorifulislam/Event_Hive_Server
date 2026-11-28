@@ -55,7 +55,32 @@ const get_all_events = async (search?: string) => {
     return result.rows;
 };
 
+// get single event by id;
+const get_single_event = async (id: string) => {
+
+    if (isNaN(Number(id)) || Number(id) <= 0) {
+        throw {
+            statusCode: 400,
+            message: "Invalid event id"
+        };
+    };
+
+    const result = await pool.query(`
+        SELECT events.*, json_build_object( 'id', users.id, 'name', users.name, 'email', users.email) AS organizer
+        FROM events
+        JOIN users ON events.organizer_id = users.id
+        WHERE events.id = $1
+    `, [id]);
+
+    if (result.rowCount === 0) {
+        throw { statusCode: 404, message: "Event not found" };
+    };
+
+    return result.rows[0];
+};
+
 export const event_service = {
     create_event,
-    get_all_events
+    get_all_events,
+    get_single_event
 };

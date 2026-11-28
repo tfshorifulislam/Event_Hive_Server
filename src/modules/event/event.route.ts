@@ -9,6 +9,9 @@ const router = Router();
 router.post('/', auth(USER_ROLE.organizer) , event_controller.create_event);
 
 // Get All Events (With Optional Search Query)
-router.get('/', event_controller.get_all_events)
+router.get('/', event_controller.get_all_events);
+
+// Get Single Event by ID
+router.get('/:id', event_controller.get_single_event)
 
 export const eventRouter = router;

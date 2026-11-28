@@ -48,7 +48,28 @@ const get_all_events = async (req: Request, res: Response) => {
 };
 
 
+// get single event by id;
+const get_single_event = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const result = await event_service.get_single_event(id as string);
+
+        res.status(200).json({
+            success: true,
+            message: "Event retrieved successfully",
+            data: result
+        });
+
+    } catch (error: any) {
+        res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Event retrieval failed"
+        });
+    }
+};
+
 export const event_controller = {
     create_event,
     get_all_events,
+    get_single_event
 };
