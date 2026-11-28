@@ -23,6 +23,30 @@ const create_booking = async (req: Request, res: Response) => {
     }
 };
 
+
+const get_user_bookings = async (req: Request, res: Response) => {
+    try {
+        if (!req.user) {
+            throw { statusCode: 401, message: "Unauthorized access" };
+        }
+
+        const result = await booking_service.get_user_bookings(req.user);
+
+        res.status(200).json({
+            success: true,
+            message: "Bookings retrieved successfully",
+            data: result
+        });
+
+    } catch (error: any) {
+        res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Something went wrong"
+        });
+    }
+};
+
 export const booking_controller = {
     create_booking,
+    get_user_bookings
 }

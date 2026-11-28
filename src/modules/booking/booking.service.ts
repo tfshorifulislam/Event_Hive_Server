@@ -17,22 +17,22 @@ const create_booking = async (payload: ICreateBooking, user: JwtPayload) => {
         const event = await client.query(
             `SELECT * FROM events
             WHERE id = $1 FOR UPDATE
-            `,[event_id]
+            `, [event_id]
         );
 
-        if (!event.rowCount){
+        if (!event.rowCount) {
             throw { statusCode: 404, message: "Event not found" }
         };
 
-        if (event.rows[0].organizer_id === user.id){
+        if (event.rows[0].organizer_id === user.id) {
             throw { statusCode: 403, message: "You cannot book your own event" }
         }
 
-        if (new Date(event.rows[0].date) <= new Date()){
+        if (new Date(event.rows[0].date) <= new Date()) {
             throw { statusCode: 400, message: "Event has already passed" }
         }
 
-        if (event.rows[0].available_seats < tickets_booked){
+        if (event.rows[0].available_seats < tickets_booked) {
             throw { statusCode: 400, message: "Insufficient available seats" }
         }
 
@@ -41,7 +41,7 @@ const create_booking = async (payload: ICreateBooking, user: JwtPayload) => {
         await client.query(`
             UPDATE events SET
             available_seats = available_seats - $1 WHERE id = $2
-            `,[tickets_booked, event_id]
+            `, [tickets_booked, event_id]
         );
 
         const result = await client.query(
@@ -63,6 +63,30 @@ const create_booking = async (payload: ICreateBooking, user: JwtPayload) => {
     }
 };
 
+
+
+
+const get_user_bookings = async (user: JwtPayload) => {
+
+    const result = await pool.query(
+        `
+        SELECT b.id,
+        json_build_object( 'id', e.id, 'title', e.title, 'date', e.date, 'location', e.location ) AS event,
+        b.tickets_booked, b.total_price, b.status, b.created_at
+        FROM bookings AS b
+        JOIN events AS e ON b.event_id = e.id
+        WHERE b.attendee_id = $1
+        ORDER BY b.created_at DESC
+        `, [user.id]
+    );
+
+    return result.rows;
+};
+
+
+
+
 export const booking_service = {
     create_booking,
+    get_user_bookings
 }
