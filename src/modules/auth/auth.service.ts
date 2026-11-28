@@ -78,7 +78,7 @@ const user_login_into_application = async (payload: i_login) => {
     const { id, name, email: userEmail, role } = user.rows[0];
 
     return {
-        token : accessToken,
+        token: accessToken,
         user: {
             id,
             name,
