@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
-import { authService } from "./auth.service";
+import { auth_service } from "./auth.service";
 
 // user registration;
-const userRegistration = async (req: Request, res: Response) => {
+const user_registration = async (req: Request, res: Response) => {
     try {
-        const result = await authService.userRegistration(req.body);
+        const result = await auth_service.user_registration(req.body);
 
         res.status(201).json({
             success: true,
@@ -22,9 +22,9 @@ const userRegistration = async (req: Request, res: Response) => {
 
 
 // user login ;
-const userLoginIntoApplication = async (req: Request, res: Response) => {
+const user_login_into_application = async (req: Request, res: Response) => {
     try {
-        const result = await authService.userLoginIntoApplication(req.body);
+        const result = await auth_service.user_login_into_application(req.body);
 
         res.status(200).json({
             success: true,
@@ -41,7 +41,7 @@ const userLoginIntoApplication = async (req: Request, res: Response) => {
 };
 
 
-export const authController = {
-    userRegistration,
-    userLoginIntoApplication
+export const auth_controller = {
+    user_registration,
+    user_login_into_application
 }

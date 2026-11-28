@@ -1,10 +1,12 @@
 import bcrypt from "bcryptjs";
 import { pool } from "../../config/db";
-import type { ILogin, IUser } from "./auth.interface";
+import type { i_login, i_user } from "./auth.interface";
+import config from "../../config/env";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 
 
 // user registration;
-const userRegistration = async (payload: IUser) => {
+const user_registration = async (payload: i_user) => {
     const { name, email, password, role } = payload;
 
     if (!name || !email || !password) {
@@ -21,9 +23,10 @@ const userRegistration = async (payload: IUser) => {
         const result = await pool.query(`
             INSERT INTO users (name, email, password, role)
             VALUES ($1, $2, $3, COALESCE($4, 'attendee'))
-            RETURNING id, name, email, role, created_at, updated_at
+            RETURNING *
         `, [name.trim(), email.trim().toLowerCase(), hashPassword, role]);
 
+        delete result.rows[0].password;
         return result.rows[0];
 
     } catch (error: any) {
@@ -35,8 +38,10 @@ const userRegistration = async (payload: IUser) => {
     };
 };
 
+
+
 // user login ;
-const userLoginIntoApplication = async (payload: ILogin) => {
+const user_login_into_application = async (payload: i_login) => {
     const { email, password } = payload;
 
     if (!email || !password) {
@@ -52,10 +57,7 @@ const userLoginIntoApplication = async (payload: ILogin) => {
     `, [email]);
 
     if (user.rowCount === 0) {
-        throw {
-            statusCode: 401,
-            message: "Invalid email or password"
-        };
+        throw { statusCode: 401, message: "Invalid email or password" };
     };
 
     const matchPassword = await bcrypt.compare(password, user.rows[0].password);
@@ -64,20 +66,19 @@ const userLoginIntoApplication = async (payload: ILogin) => {
         throw { statusCode: 401, message: "Invalid email or password" };
     };
 
-    // const token = jwt.sign(
-    //     {
-    //         id: user.rows[0].id,
-    //         email: user.rows[0].email,
-    //         role: user.rows[0].role
-    //     },
-    //     config.jwt_secret as string,
-    //     { expiresIn: "7d" }
-    // );
+    const jwtPayload = {
+        id: user.rows[0].id,
+        name: user.rows[0].name,
+        email: user.rows[0].email,
+        role: user.rows[0].role,
+    }
+
+    const accessToken = jwt.sign(jwtPayload, config.jwt_secret, { expiresIn: "1h", });
 
     const { id, name, email: userEmail, role } = user.rows[0];
 
     return {
-        // token,
+        token : accessToken,
         user: {
             id,
             name,
@@ -87,7 +88,7 @@ const userLoginIntoApplication = async (payload: ILogin) => {
     };
 };
 
-export const authService = {
-    userRegistration,
-    userLoginIntoApplication
+export const auth_service = {
+    user_registration,
+    user_login_into_application
 }
