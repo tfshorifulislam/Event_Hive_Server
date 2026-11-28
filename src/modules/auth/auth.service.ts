@@ -3,20 +3,37 @@ import { pool } from "../../config/db";
 import type { ILogin, IUser } from "./auth.interface";
 
 
+// user registration;
 const userRegistration = async (payload: IUser) => {
     const { name, email, password, role } = payload;
 
+    if (!name || !email || !password) {
+        throw { statusCode: 400, message: "All fields are required" };
+    };
+
+    if (role !== undefined && !["attendee", "organizer"].includes(role)) {
+        throw { statusCode: 400, message: "Role must be attendee or organizer" };
+    };
+
     const hashPassword = await bcrypt.hash(password, 10);
 
-    const result = await pool.query(`
-        INSERT INTO users (name, email, password, role)
-        VALUES ($1, $2, $3, COALESCE($4,'attendee'))
-        RETURNING *
-        `, [name, email, hashPassword, role]);
+    try {
+        const result = await pool.query(`
+            INSERT INTO users (name, email, password, role)
+            VALUES ($1, $2, $3, COALESCE($4, 'attendee'))
+            RETURNING id, name, email, role, created_at, updated_at
+        `, [name.trim(), email.trim().toLowerCase(), hashPassword, role]);
 
-    delete result.rows[0].password;
-    return result;
-}
+        return result.rows[0];
+
+    } catch (error: any) {
+        if (error.code === "23505") {
+            throw { statusCode: 409, message: "Email already registered" };
+        };
+
+        throw error;
+    };
+};
 
 // user login ;
 const userLoginIntoApplication = async (payload: ILogin) => {
