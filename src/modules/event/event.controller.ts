@@ -95,9 +95,34 @@ const update_event = async (req: Request, res: Response) => {
 };
 
 
+const delete_event = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+
+        if (!req.user) {
+            throw { statusCode: 401, message: "Unauthorized access" };
+        }
+
+        await event_service.delete_event(id as string, req.user);
+
+        res.status(200).json({
+            success: true,
+            message: "Event deleted successfully",
+            data: null
+        });
+
+    } catch (error: any) {
+        res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Something went wrong"
+        });
+    }
+};
+
 export const event_controller = {
     create_event,
     get_all_events,
     get_single_event,
-    update_event
+    update_event,
+    delete_event
 };

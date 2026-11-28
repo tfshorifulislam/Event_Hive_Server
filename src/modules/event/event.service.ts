@@ -184,7 +184,7 @@ const update_event = async (id: string, payload: IUpdateEvent, user: JwtPayload)
         // 7. Update available seats if total_seats is provided
         if (available_seats !== undefined) {
             values.push(available_seats);
-            set_query.push( `available_seats = $${values.length}`);
+            set_query.push(`available_seats = $${values.length}`);
         };
 
         values.push(id);
@@ -210,9 +210,47 @@ const update_event = async (id: string, payload: IUpdateEvent, user: JwtPayload)
     };
 };
 
+
+
+const delete_event = async (id: string, user: JwtPayload) => {
+
+    const event = await pool.query(
+        `SELECT * FROM events
+        WHERE id = $1`, [id]
+    );
+
+    if (!event.rowCount) {
+        throw { statusCode: 404, message: "Event not found" };
+    };
+
+    if (event.rows[0].organizer_id !== user.id) {
+        throw { statusCode: 403, message: "You are not allowed to delete this event" };
+    };
+
+    const booking = await pool.query(`
+        SELECT id FROM bookings
+        WHERE event_id = $1 AND status = 'confirmed'
+        `,[id]
+    );
+
+    if (booking.rowCount) {
+        throw { statusCode: 400, message: "Cannot delete event with confirmed bookings" };
+    };
+
+    await pool.query(`
+        DELETE FROM events
+        WHERE id = $1
+        `, [id]
+    );
+
+    return null;
+};
+
+
 export const event_service = {
     create_event,
     get_all_events,
     get_single_event,
-    update_event
+    update_event,
+    delete_event
 };
