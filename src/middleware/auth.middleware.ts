@@ -3,7 +3,6 @@ import jwt, { type JwtPayload } from "jsonwebtoken";
 import config from "../config/env";
 import { pool } from "../config/db";
 
-
 const auth = (...roles: any) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {

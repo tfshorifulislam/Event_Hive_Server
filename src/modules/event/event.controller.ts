@@ -1,11 +1,16 @@
 import type { Request, Response } from "express";
 import { event_service } from "./event.service";
 
-// create event;
 const create_event = async (req: Request, res: Response) => {
-    console.log(req.user);
     try {
-        const result = await event_service.create_event(req.body);
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access"
+            });
+        }
+
+        const result = await event_service.create_event(req.body, req.user);
 
         res.status(201).json({
             success: true,
@@ -22,5 +27,5 @@ const create_event = async (req: Request, res: Response) => {
 };
 
 export const event_controller = {
-    create_event,
+    create_event
 };
