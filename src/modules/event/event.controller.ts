@@ -3,8 +3,9 @@ import { event_service } from "./event.service";
 
 // create event;
 const create_event = async (req: Request, res: Response) => {
+    console.log(req.user);
     try {
-        const result = await event_service.create_event(req.body, req.user);
+        const result = await event_service.create_event(req.body);
 
         res.status(201).json({
             success: true,
