@@ -8,4 +8,7 @@ const router = Router();
 // create event;
 router.post('/', auth(USER_ROLE.organizer) , event_controller.create_event);
 
+// Get All Events (With Optional Search Query)
+router.get('/', event_controller.get_all_events)
+
 export const eventRouter = router;

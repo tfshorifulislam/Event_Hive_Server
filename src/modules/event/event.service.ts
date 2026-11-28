@@ -28,12 +28,34 @@ const create_event = async (payload: IEvent, user: JwtPayload) => {
         INSERT INTO events ( title, description, category, date, location, total_seats, available_seats, price, organizer_id)
         VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
         RETURNING *
-        `,[title, description, category, date, location, total_seats, price, user.id]
+        `, [title, description, category, date, location, total_seats, price, user.id]
     );
 
     return result.rows[0];
 };
 
+// get all events;
+const get_all_events = async (search?: string) => {
+
+    if (search) {
+        const result = await pool.query(`
+            SELECT * FROM events
+            WHERE title ILIKE $1 OR description ILIKE $1
+            ORDER BY created_at DESC
+        `, [`%${search}%`]);
+
+        return result.rows;
+    };
+
+    const result = await pool.query(`
+        SELECT * FROM events
+        ORDER BY created_at DESC
+    `);
+
+    return result.rows;
+};
+
 export const event_service = {
-    create_event
+    create_event,
+    get_all_events
 };

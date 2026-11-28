@@ -26,6 +26,29 @@ const create_event = async (req: Request, res: Response) => {
     }
 };
 
+// get all events
+const get_all_events = async (req: Request, res: Response) => {
+    try {
+        const search = req.query.search as string | undefined;
+
+        const result = await event_service.get_all_events(search);
+
+        res.status(200).json({
+            success: true,
+            message: "Events retrieved successfully",
+            data: result
+        });
+
+    } catch (error: any) {
+        res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Events retrieval failed"
+        });
+    }
+};
+
+
 export const event_controller = {
-    create_event
+    create_event,
+    get_all_events,
 };
