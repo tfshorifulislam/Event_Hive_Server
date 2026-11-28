@@ -12,6 +12,9 @@ router.post('/', auth(USER_ROLE.organizer) , event_controller.create_event);
 router.get('/', event_controller.get_all_events);
 
 // Get Single Event by ID
-router.get('/:id', event_controller.get_single_event)
+router.get('/:id', event_controller.get_single_event);
+
+// update events;
+router.put("/:id", auth("organizer"), event_controller.update_event);
 
 export const eventRouter = router;

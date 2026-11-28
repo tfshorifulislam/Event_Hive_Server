@@ -68,8 +68,36 @@ const get_single_event = async (req: Request, res: Response) => {
     }
 };
 
+// update event;
+const update_event = async (req: Request, res: Response) => {
+    try {
+        if (!req.user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access"
+            });
+        };
+        const { id } = req.params;
+        const result = await event_service.update_event(id as string, req.body, req.user);
+
+        res.status(200).json({
+            success: true,
+            message: "Event updated successfully",
+            data: result
+        });
+
+    } catch (error: any) {
+        res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Event update failed"
+        });
+    };
+};
+
+
 export const event_controller = {
     create_event,
     get_all_events,
-    get_single_event
+    get_single_event,
+    update_event
 };
