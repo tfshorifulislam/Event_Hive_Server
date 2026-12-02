@@ -6,6 +6,8 @@ A RESTful backend API for managing events and booking event tickets. EventHive a
 
 - **Live API:** https://eventhive-self.vercel.app
 - **GitHub Repository:** https://github.com/tfshorifulislam/Event_Hive_Server
+- **Video:** https://github.com/tfshorifulislam/Event_Hive_Server
+- 
 
 ## Technologies Used
 
