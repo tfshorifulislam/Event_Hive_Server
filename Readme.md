@@ -216,9 +216,3 @@ Event_Hive_Server/
 - GitHub: https://github.com/tfshorifulislam
 - Portfolio: https://shoriful-islam.vercel.app
 - LinkedIn: https://www.linkedin.com/in/tfshorifulislam
-
----
-
-<p align="center">
-  Developed with ❤️ using Node.js, Express.js, TypeScript, and PostgreSQL.
-</p>
